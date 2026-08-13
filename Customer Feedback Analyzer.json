@@ -1,0 +1,477 @@
+{
+  "name": "Customer Feedback Analyzer",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Customer Feedback & Experience Survey",
+        "formDescription": "We value your feedback. Please share your experience with our product or service. Your feedback helps us identify issues, improve our services, and provide a better customer experience.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Customer Name"
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "order ID"
+            },
+            {
+              "fieldLabel": "Feedback"
+            },
+            {
+              "fieldLabel": "Service"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -496,
+        -96
+      ],
+      "id": "cbfd68f5-7ee9-4ba0-b656-22ab20898732",
+      "name": "On form submission",
+      "webhookId": "c808adb3-1ef6-4e91-9156-8ad2c84fd3cb"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze the following customer feedback and determine its priority.\n\nCustomer Name: {{$json[\"Customer Name\"]}}\nEmail: {{$json[\"Email\"]}}\nOrder ID: {{$json[\"order ID\"]}}\nFeedback: {{$json[\"Feedback\"]}}\nService: {{$json[\"Service\"]}}\n\nClassify the customer issue as exactly one of these:\n- High\n- Medium\n- Low\n\nUse these rules:\nHigh = serious complaint, urgent issue, angry customer, major service failure, delayed order, payment problem, or issue requiring immediate attention.\nMedium = genuine problem that needs attention but is not urgent.\nLow = minor complaint, suggestion, compliment, or issue that does not require immediate action.\n\nReturn only the priority level: High, Medium, or Low.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -272,
+        -176
+      ],
+      "id": "c7773450-f72a-41bc-8314-3ccc6bc900ae",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.Email }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -208,
+        64
+      ],
+      "id": "41c13aa0-8340-4e3d-8d00-0a560cbb6ad1",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        80
+      ],
+      "id": "bac5ca66-bf13-4860-90c5-7923351876fc",
+      "name": "Calculator"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -368,
+        64
+      ],
+      "id": "8cc40ce4-189d-4074-bc4b-5d853af7806c",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "htyJYaJR3QluoKBb",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1qMbiFIVGi-d9liYgp1NgrUZ5z0APfNsefFL6SlUvFNM",
+          "mode": "list",
+          "cachedResultName": "Customer feedback Analyzer",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qMbiFIVGi-d9liYgp1NgrUZ5z0APfNsefFL6SlUvFNM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qMbiFIVGi-d9liYgp1NgrUZ5z0APfNsefFL6SlUvFNM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Customer Name": "={{ $('On form submission').item.json['Customer Name'] }}",
+            "Email": "={{ $('On form submission').item.json.Email }}",
+            "Order ID": "={{ $('On form submission').item.json['order ID'] }}",
+            "Service": "={{ $('On form submission').item.json.Service }}",
+            "Feedback": "={{ $('On form submission').item.json.Feedback }}",
+            "Status": "Open",
+            "Priority": "High"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Order ID",
+              "displayName": "Order ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Service",
+              "displayName": "Service",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Feedback",
+              "displayName": "Feedback",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        80,
+        -176
+      ],
+      "id": "630ff329-4918-4abe-a2f5-62f27d873b55",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6n66CLqLmoSuVM9p",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.Priority }}",
+                    "rightValue": "High",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "079b8c73-f3c0-4712-ab29-591cf0a5cbad"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "5dba6646-83a4-42ab-b04b-2b17fabb15d8",
+                    "leftValue": "={{ $json.Priority }}",
+                    "rightValue": "Medium",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "e5e13715-36ba-419f-877d-32ab7393cae3",
+                    "leftValue": "={{ $json.Priority }}",
+                    "rightValue": "Low",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        112,
+        16
+      ],
+      "id": "e2ed265f-edaf-4d7b-820b-9f3cf0616305",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "sendTo": "alishbafar12@gmail.com",
+        "subject": "High Priority Customer Issue – Immediate Attention Required",
+        "emailType": "text",
+        "message": "=Hi Team,  A high-priority customer issue has been reported and requires immediate attention{{ $json['Order ID'] }}  Customer{{ $json['Customer Name'] }}: Order ID: Service:{{ $json.Service }} Feedback{{ $json.Feedback }} Priority: High  Please review this issue and take the necessary action as soon as possible.  Thanks, Customer Support Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        304,
+        -144
+      ],
+      "id": "b11dc24f-12aa-48d4-9b8e-997234fd3b8e",
+      "name": "Send a message",
+      "webhookId": "61876d65-fd43-49c0-9988-77d2675329b1",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "siwCzPIHxQGvQ5ZR",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "alishbafar12@gmail.com",
+        "subject": "Customer Issue – Medium Priority",
+        "emailType": "text",
+        "message": "=Hi Team,\n\nA customer has submitted an issue that requires attention but does not require immediate escalation.\n{{ $('On form submission').item.json['Customer Name'] }}\nCustomer: {{ $('On form submission').item.json['order ID'] }}\nOrder ID: {{ $('On form submission').item.json.Service }}\nService:{{ $('On form submission').item.json.Feedback }}\nFeedback: \nPriority: Medium\n\nPlease review the issue and take appropriate action when possible.\n\nThanks,\nCustomer Support Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        0
+      ],
+      "id": "210f421a-a989-4021-92ca-829ecea2f51f",
+      "name": "Send a message1",
+      "webhookId": "4f60bb46-bcd8-478a-bb3a-1fd3c4b66f06",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "siwCzPIHxQGvQ5ZR",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "alishbafar12@gmail.com",
+        "subject": "Customer Feedback – Low Priority",
+        "emailType": "text",
+        "message": "=Hi Team,  A customer has submitted feedback that is low priority and does not require immediate action.  Customer{{ $('On form submission').item.json['Customer Name'] }}:               Order ID:{{ $('On form submission').item.json['order ID'] }}              Service: {{ $('On form submission').item.json.Service }}           Feedback:  {{ $('On form submission').item.json.Feedback }}                   Priority: Low  Please review this feedback when convenient and take any necessary action.  Thanks, Customer Support Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        128
+      ],
+      "id": "522a9a47-d37b-4443-ac1b-ef2b17b0b6ee",
+      "name": "Send a message2",
+      "webhookId": "5a12798f-efa5-48b7-9596-2362e11ff627",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "siwCzPIHxQGvQ5ZR",
+          "name": "Gmail account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "f09833f9-9e04-4c1f-9cc8-506e0536a32c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "29c0c812093bd990176a89629bc825d2f9044ec9f8c68b39833ee41b560c0d4c"
+  },
+  "nodeGroups": [],
+  "id": "ikv6or9iq1qaLnW6",
+  "tags": []
+}
